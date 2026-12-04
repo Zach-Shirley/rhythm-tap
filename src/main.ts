@@ -47,7 +47,7 @@ function resize() {
   W = innerWidth; H = innerHeight;
   cv.width = W * dpr; cv.height = H * dpr;
   cv.style.width = `${W}px`; cv.style.height = `${H}px`;
-  const lw = Math.min(W * 0.94, 460, H * 0.9);
+  const lw = Math.min(W * 0.94, 460);
   laneW = lw / LANES; left = (W - lw) / 2;
   hitY = H * (H < 520 ? 0.8 : 0.83);
 }
@@ -363,8 +363,10 @@ cv.addEventListener('pointerdown', e => {
   unlock();
   if (state !== 'play') return;
   e.preventDefault();
-  const lane = Math.max(0, Math.min(LANES - 1, Math.floor((e.clientX - left) / laneW)));
-  hit(lane);
+  // a little give at the outer edges, but taps far outside the lanes don't count
+  const x = (e.clientX - left) / laneW;
+  if (x < -0.5 || x > LANES + 0.5) return;
+  hit(Math.max(0, Math.min(LANES - 1, Math.floor(x))));
 });
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { if (state === 'play') pause(); else pauseAudio(); }

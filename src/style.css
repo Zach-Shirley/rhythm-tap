@@ -122,4 +122,12 @@ html, body { margin: 0; height: 100%; background: #160f2c; overflow: hidden; tou
   .songs { gap: 6px; }
   .diff { padding: 5px 4px; }
   .hud .combo { top: 14%; }
+  .song { flex-direction: row; align-items: center; gap: 10px; }
+  .song-head { flex-direction: column; align-items: flex-start; gap: 0; width: 34%; }
+  .song-head b { font-size: 15px; }
+  .song-head em { font-size: 11px; }
+  .diffs { flex: 1; }
+  .diff { flex-direction: row; justify-content: center; gap: 6px; white-space: nowrap; }
+  .small { display: none; }
+  .panel-head { min-height: 32px; }
 }

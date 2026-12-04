@@ -1,6 +1,6 @@
 # Rhythm Tap
 
-**Status: Finished (v1.0, December 2026).** Playable on desktop and phones, installable, plays offline.
+**Status: Finished (v1.1, December 2026).** Playable on desktop and phones, installable, plays offline.
 
 A four-lane rhythm game. Notes fall in time with the music, and you tap each lane as its note reaches the glowing line. There are three original songs, all made in code, each with Easy, Normal and Hard charts. Chase a full combo and an S grade.
 
@@ -38,6 +38,7 @@ Vite and TypeScript with no runtime dependencies, drawn on a canvas. Each song i
 
 - `npm test` (10 tests): every chart is in time order, inside its song, on real lanes and on a melody note; harder charts have more notes and Easy notes are well spaced; every lane is used; songs last about a minute or more; a perfect player gets a full combo and an S; the Perfect/Good/Miss windows; untouched notes become misses; the wrong lane doesn't count; a sloppy player grades lower; early/late averaging.
 - Headless Chromium (Playwright): how-to, menu, song list, a whole song of Sunny Steps played by a bot pressing the real keys (end screen, saved best), Space can't press an end-screen button, Enter restarts, pause freezes the song clock and resume carries on, idle notes turn into misses, the Hard chart of Turbo Petals, and phone portrait and landscape layouts with touch taps on the lanes. No console errors.
+- A separate AI agent play-tested the live site in a browser (first visit, toggles, a full song played with real key presses, saved bests, ghost taps, misses, pause/resume/restart, timing setting, phone portrait and landscape with touch) and found no blocking bugs. Its fixes are in v1.1: taps far outside the lanes no longer count as a hit on the edge lane, lanes are wider on phones held sideways, and the song list fits a landscape phone without scrolling.
 - Not tested: real phones, Bluetooth headphone lag (the timing setting is there for that), and how the music sounds on phone speakers.
 
 ## Known limitations
