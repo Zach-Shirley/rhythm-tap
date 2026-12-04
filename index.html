@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <meta name="theme-color" content="#160f2c" />
+    <meta name="description" content="Rhythm Tap: tap the four lanes in time with three original songs made in code. Easy, Normal and Hard charts, grades and combos." />
+    <meta property="og:title" content="Rhythm Tap" />
+    <meta property="og:description" content="A four-lane rhythm game with music generated in code. Hit the notes on the beat and chase an S grade." />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="icon-192.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <title>Rhythm Tap</title>
+  </head>
+  <body>
+    <canvas id="scene"></canvas>
+
+    <div class="hud" id="hud" hidden>
+      <div class="progress"><i id="progress"></i></div>
+      <div class="pill"><span class="lbl" id="song-name"></span></div>
+      <div class="pill">Score <b id="score">0</b></div>
+      <button class="pill btn-pause" id="pause" type="button" aria-label="Pause">❚❚</button>
+      <div class="combo" id="combo" hidden><b id="combo-n">0</b><span>COMBO</span></div>
+    </div>
+    <div class="ready" id="ready" hidden></div>
+    <div class="banner" id="banner"></div>
+
+    <section class="overlay" id="menu">
+      <div class="panel">
+        <h1 class="logo">Rhythm <span>Tap</span></h1>
+        <p class="tag">Tap the lanes as the notes hit the line, right on the beat. Every song is made in code.</p>
+        <button class="btn primary" id="play" type="button">Play</button>
+        <button class="btn" id="how-btn" type="button">How to play</button>
+        <div class="toggles">
+          <button class="chip" id="music-btn" type="button" aria-pressed="true">♪ Music</button>
+          <button class="chip" id="sfx-btn" type="button" aria-pressed="true">🔊 Sound</button>
+        </div>
+        <p class="records" id="records"></p>
+      </div>
+    </section>
+
+    <section class="overlay" id="songs" hidden>
+      <div class="panel wide">
+        <div class="panel-head"><button class="btn ghost" id="songs-back" type="button">‹ Back</button><h2>Pick a song</h2></div>
+        <div class="songs" id="song-list"></div>
+        <div class="offset">
+          Timing <button class="chip" id="off-minus" type="button" aria-label="Earlier">−10</button>
+          <b id="off-val">0 ms</b>
+          <button class="chip" id="off-plus" type="button" aria-label="Later">+10</button>
+        </div>
+        <p class="small">If your hits keep saying <b>Late</b>, press +10. If they say <b>Early</b>, press −10.</p>
+      </div>
+    </section>
+
+    <section class="overlay" id="how" hidden>
+      <div class="panel">
+        <h2>How to play</h2>
+        <ul class="how">
+          <li>Notes fall down <b>four lanes</b>. Hit each lane as its note reaches the glowing line.</li>
+          <li>Keys: <b>D F J K</b> or the <b>arrow keys</b> (← ↓ ↑ →). On a phone or tablet, tap the lanes.</li>
+          <li>Right on time is <b>Perfect</b>, close is <b>Good</b>, and a note you let go past is a <b>Miss</b>.</li>
+          <li>Hits in a row build a <b>combo</b>, and big combos multiply your score. A miss makes the tune go quiet for a moment.</li>
+          <li>Each song has <b>Easy, Normal and Hard</b>. Finish with an <b>S</b> to show off.</li>
+          <li>P or Esc pauses. Enter plays again from the end screen.</li>
+        </ul>
+        <button class="btn primary" id="how-close" type="button">Got it</button>
+      </div>
+    </section>
+
+    <section class="overlay" id="paused" hidden>
+      <div class="panel">
+        <h2>Paused</h2>
+        <button class="btn primary" id="resume" type="button">Resume</button>
+        <button class="btn" id="restart" type="button">Restart song</button>
+        <button class="btn" id="quit" type="button">Pick another song</button>
+      </div>
+    </section>
+
+    <section class="overlay" id="end" hidden>
+      <div class="panel">
+        <h2 id="end-title">Song clear!</h2>
+        <p class="grade" id="end-grade">A</p>
+        <p class="end-score" id="end-score"></p>
+        <div class="counts">
+          <div><b id="c-perfect">0</b><span>Perfect</span></div>
+          <div><b id="c-good">0</b><span>Good</span></div>
+          <div><b id="c-miss">0</b><span>Miss</span></div>
+        </div>
+        <p class="tag" id="end-text"></p>
+        <button class="btn primary" id="end-primary" type="button">Play again</button>
+        <button class="btn" id="end-secondary" type="button">Pick another song</button>
+      </div>
+    </section>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
