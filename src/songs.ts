@@ -8,7 +8,7 @@ export interface Song {
   minor: boolean[];         // chord quality over each root
   a: number[][];            // melody A: 4 bars × 16 steps (MIDI or -1)
   b: number[][];            // melody B
-  form: ('i' | 'a' | 'b' | 'o')[];  // intro, A, B, outro: each is 4 bars
+  form: ('i' | 'a' | 'b' | 'o')[];  // intro, A, B, outro: each is 4 bars (songs start on A: the count-in is the intro)
   lead: OscillatorType;
 }
 const R = -1;
@@ -28,7 +28,7 @@ export const SONGS: Song[] = [
       [77, R, 76, R, 74, R, R, R, 72, R, 74, R, 76, R, R, R],
       [74, R, 72, R, 71, R, R, R, 67, R, R, R, R, R, R, R],
     ],
-    form: ['i', 'a', 'b', 'a', 'b', 'o'],
+    form: ['a', 'b', 'a', 'b', 'a', 'o'],
   },
   {
     id: 'neon', name: 'Neon Hop', bpm: 118, mood: 'Bouncy', lead: 'square',
@@ -45,7 +45,7 @@ export const SONGS: Song[] = [
       [79, R, R, 77, R, R, 76, R, 79, R, 81, R, 79, R, 76, R],
       [74, R, 76, R, 77, R, 79, R, 81, R, R, R, 83, R, R, R],
     ],
-    form: ['i', 'a', 'b', 'a', 'b', 'a', 'o'],
+    form: ['a', 'b', 'a', 'b', 'a', 'b', 'o'],
   },
   {
     id: 'turbo', name: 'Turbo Petals', bpm: 138, mood: 'Fast', lead: 'sawtooth',
@@ -62,7 +62,7 @@ export const SONGS: Song[] = [
       [82, R, 81, R, 77, R, 74, R, 77, R, 81, R, 82, 81, 77, R],
       [81, R, 79, R, 76, R, 73, R, 76, 79, 81, R, 85, R, R, R],
     ],
-    form: ['i', 'a', 'a', 'b', 'a', 'b', 'a', 'b', 'o'],
+    form: ['a', 'b', 'a', 'b', 'a', 'a', 'b', 'b', 'o'],
   },
 ];
 

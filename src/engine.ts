@@ -16,7 +16,7 @@ export function makeChart(s: Song, diff: Diff): Note[] {
   const total = bars(s) * 16;
   const pitches = [...new Set([...s.a.flat(), ...s.b.flat()].filter(n => n > 0))].sort((x, y) => x - y);
   const laneOf = (p: number) => Math.min(LANES - 1, Math.floor((pitches.indexOf(p) / pitches.length) * LANES));
-  const minGap = diff === 'easy' ? 0.5 : diff === 'normal' ? 0.2 : 0.1;
+  const minGap = diff === 'easy' ? 0.42 : diff === 'normal' ? 0.2 : 0.1;
   const notes: Note[] = [];
   let lastT = -9, lastLane = -1;
   for (let i = 0; i < total; i++) {
@@ -30,8 +30,8 @@ export function makeChart(s: Song, diff: Diff): Note[] {
     // on easy, avoid hammering one lane: nudge repeated lanes sideways
     if (diff === 'easy' && lane === lastLane) lane = (lane + 2) % LANES;
     notes.push({ t, lane, hit: '' });
-    // hard: big moments (each bar's downbeat in the B section) get a second note
-    if (diff === 'hard' && i % 16 === 0 && s.form[Math.floor(i / 64)] === 'b') notes.push({ t, lane: (lane + 2) % LANES, hit: '' });
+    // hard: strong beats get a second note (twice a bar, or once when the song is very fast)
+    if (diff === 'hard' && i % (s.bpm < 130 ? 8 : 16) === 0) notes.push({ t, lane: (lane + 2) % LANES, hit: '' });
     lastT = t; lastLane = lane;
   }
   return notes;

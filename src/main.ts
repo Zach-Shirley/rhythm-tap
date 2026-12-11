@@ -71,6 +71,16 @@ function draw() {
     const x = (i * 97) % W, y = (i * 53 + st * (8 + (i % 5) * 4)) % H;
     g.fillStyle = `rgba(255,255,255,${0.08 + (i % 4) * 0.05})`; g.fillRect(x, y, 2, 2);
   }
+  // an equaliser that dances on the beat and grows with the combo
+  if (state === 'play') {
+    const n = Math.max(16, Math.ceil(W / 34)), bw = W / n, lift = 0.35 + Math.min(1, play.combo / 40) * 0.65;
+    for (let i = 0; i < n; i++) {
+      const wob = 0.5 + 0.5 * Math.sin(i * 1.7 + st * 3.1) * Math.cos(i * 0.6 - st * 2.3);
+      const h = H * (0.05 + 0.3 * lift * wob * (0.45 + 0.55 * pulse));
+      g.fillStyle = hexA(COLORS[i % 4], 0.07 + 0.1 * lift);
+      g.fillRect(i * bw + 3, H - h, bw - 6, h);
+    }
+  }
   // lanes
   for (let l = 0; l < LANES; l++) {
     const x = left + l * laneW;
