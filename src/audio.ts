@@ -2,10 +2,11 @@
 // Music: three original songs played from the same note data the charts are built from.
 
 import { SONGS, STEP, bars, melodyAt, type Song } from './songs';
+import { store } from './store';
 let ctx: AudioContext | null = null;
 let master: GainNode, sfxBus: GainNode, musicBus: GainNode, verb: ConvolverNode;
 const KEY = 'rhythm-tap';
-const prefs = { music: localStorage.getItem(`${KEY}.music`) !== '0', sfx: localStorage.getItem(`${KEY}.sfx`) !== '0' };
+const prefs = { music: store.getItem(`${KEY}.music`) !== '0', sfx: store.getItem(`${KEY}.sfx`) !== '0' };
 const MUSIC_VOL = 0.5;
 
 function ensure() {
@@ -30,11 +31,11 @@ export function unlock() {
 }
 export const getPrefs = () => ({ ...prefs });
 export function setMusic(on: boolean) {
-  prefs.music = on; localStorage.setItem(`${KEY}.music`, on ? '1' : '0');
+  prefs.music = on; store.setItem(`${KEY}.music`, on ? '1' : '0');
   if (ctx) musicBus.gain.setTargetAtTime(on ? MUSIC_VOL : 0, ctx.currentTime, 0.1);
 }
 export function setSfx(on: boolean) {
-  prefs.sfx = on; localStorage.setItem(`${KEY}.sfx`, on ? '1' : '0');
+  prefs.sfx = on; store.setItem(`${KEY}.sfx`, on ? '1' : '0');
   if (ctx) sfxBus.gain.setTargetAtTime(on ? 0.8 : 0, ctx.currentTime, 0.05);
 }
 

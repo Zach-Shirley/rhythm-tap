@@ -2,6 +2,7 @@ import './style.css';
 import { DIFFS, LANES, Play, WINDOW, type Diff, type Judge } from './engine';
 import { SONGS, STEP, length } from './songs';
 import { audioOk, getPrefs, pauseAudio, playSong, resumeAudio, setLead, setMusic, setSfx, sfx, songTime, stopSong, unlock } from './audio';
+import { store } from './store';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const cv = $<HTMLCanvasElement>('scene');
@@ -12,10 +13,10 @@ const K = 'rhythm-tap';
 interface Best { score: number; grade: string; fc: boolean }
 const GRADES = ['D', 'C', 'B', 'A', 'S'];
 function getBest(song: string, diff: Diff): Best | null {
-  try { return JSON.parse(localStorage.getItem(`${K}.best.${song}.${diff}`) || 'null'); } catch { return null; }
+  try { return JSON.parse(store.getItem(`${K}.best.${song}.${diff}`) || 'null'); } catch { return null; }
 }
-function saveBest(song: string, diff: Diff, b: Best) { localStorage.setItem(`${K}.best.${song}.${diff}`, JSON.stringify(b)); }
-let offsetMs = Number(localStorage.getItem(`${K}.offset`) || 0);
+function saveBest(song: string, diff: Diff, b: Best) { store.setItem(`${K}.best.${song}.${diff}`, JSON.stringify(b)); }
+let offsetMs = Number(store.getItem(`${K}.offset`) || 0);
 const DIFF_NAME: Record<Diff, string> = { easy: 'Easy', normal: 'Normal', hard: 'Hard' };
 const APPROACH: Record<Diff, number> = { easy: 1.75, normal: 1.45, hard: 1.2 };
 const COLORS = ['#ff6ad5', '#8ff7ff', '#ffe066', '#9dff8a'];
@@ -220,7 +221,7 @@ function banner(text: string) { const b = document.querySelector('.banner') as H
 // ---------- flow ----------
 function start(i = songIdx, d: Diff = diff) {
   songIdx = i; diff = d;
-  localStorage.setItem(`${K}.last`, `${i}:${d}`);
+  store.setItem(`${K}.last`, `${i}:${d}`);
   play = new Play(SONGS[i], d);
   const lastNote = play.notes[play.notes.length - 1].t;
   endAt = lastNote + 2.2;
@@ -260,6 +261,7 @@ function finish() {
 }
 function pause() {
   if (state !== 'play') return;
+  if (play.done) return finish();   // every note is judged: keep the result
   state = 'paused';
   clearTimeout(resumeTimer); resumeTimer = 0;
   fbPausedAt = performance.now();
@@ -307,7 +309,7 @@ function toMenu() {
   show('menu');
 }
 function openSongs() {
-  if (state !== 'menu') { state = 'menu'; stopSong(); $('hud').hidden = true; $('ready').hidden = true; }
+  if (state !== 'menu') { state = 'menu'; stopSong(); resumeAudio(); $('hud').hidden = true; $('ready').hidden = true; }
   const list = $('song-list');
   list.innerHTML = '';
   SONGS.forEach((s, i) => {
@@ -320,49 +322,51 @@ function openSongs() {
       const btn = document.createElement('button');
       btn.type = 'button'; btn.className = 'diff'; btn.dataset.song = String(i); btn.dataset.diff = d;
       btn.innerHTML = `<span>${DIFF_NAME[d]}</span>` + (b ? `<em class="g">${b.grade}${b.fc ? ' ★' : ''}</em><em>${b.score}</em>` : `<em>${new Play(s, d).notes.length} notes</em>`);
-      btn.addEventListener('click', () => { unlock(); sfx('click'); start(i, d); });
+      btn.addEventListener('click', () => { wake(); sfx('click'); start(i, d); });
       diffs.appendChild(btn);
     }
     list.appendChild(card);
   });
   syncOffset();
   show('songs');
-  const lastPick = (localStorage.getItem(`${K}.last`) || '').split(':');
+  const lastPick = (store.getItem(`${K}.last`) || '').split(':');
   const focusBtn = list.querySelector(`.diff[data-song="${lastPick[0]}"][data-diff="${lastPick[1]}"]`) as HTMLElement | null;
   (focusBtn || list.querySelector('.diff') as HTMLElement | null)?.focus({ preventScroll: true });
 }
 function syncOffset() { $('off-val').textContent = `${offsetMs > 0 ? '+' : ''}${offsetMs} ms`; }
 function nudgeOffset(d: number) {
   offsetMs = Math.max(-200, Math.min(200, offsetMs + d));
-  localStorage.setItem(`${K}.offset`, String(offsetMs)); syncOffset();
+  store.setItem(`${K}.offset`, String(offsetMs)); syncOffset();
 }
 
-const click = (id: string, fn: () => void) => $(id).addEventListener('click', () => { unlock(); sfx('click'); fn(); });
+// Waking the audio while paused would run the song clock on without the player.
+const wake = () => { if (state !== 'paused') unlock(); };
+const click = (id: string, fn: () => void) => $(id).addEventListener('click', () => { wake(); sfx('click'); fn(); });
 click('play', openSongs);
 click('how-btn', () => show('how'));
-click('how-close', () => { localStorage.setItem(`${K}.seenHow`, '1'); toMenu(); });
+click('how-close', () => { store.setItem(`${K}.seenHow`, '1'); toMenu(); });
 click('songs-back', toMenu);
 click('off-minus', () => nudgeOffset(-10));
 click('off-plus', () => nudgeOffset(10));
 click('pause', pause);
-click('resume', resume);
+$('resume').addEventListener('click', resume);   // no click sound: the audio stays asleep until "Ready…" ends
 click('restart', () => start());
 click('quit', openSongs);
 click('end-primary', () => start());
 click('end-secondary', openSongs);
-$('music-btn').addEventListener('click', () => { unlock(); setMusic(!getPrefs().music); syncToggles(); });
-$('sfx-btn').addEventListener('click', () => { unlock(); setSfx(!getPrefs().sfx); syncToggles(); sfx('click'); });
+$('music-btn').addEventListener('click', () => { wake(); setMusic(!getPrefs().music); syncToggles(); });
+$('sfx-btn').addEventListener('click', () => { wake(); setSfx(!getPrefs().sfx); syncToggles(); sfx('click'); });
 
 // keyboard
 const KEYMAP: Record<string, number> = { d: 0, f: 1, j: 2, k: 3, arrowleft: 0, arrowdown: 1, arrowup: 2, arrowright: 3 };
 addEventListener('keydown', e => {
-  unlock();
+  wake();
   const k = e.key.toLowerCase();
   if (k in KEYMAP && state === 'play') { e.preventDefault(); if (!e.repeat) hit(KEYMAP[k]); return; }
   if (k === 'escape' || k === 'p') {
     if (state === 'play') return pause();
     if (state === 'paused') return resume();
-    if (k === 'escape' && !$('how').hidden) { localStorage.setItem(`${K}.seenHow`, '1'); return toMenu(); }
+    if (k === 'escape' && !$('how').hidden) { store.setItem(`${K}.seenHow`, '1'); return toMenu(); }
     if (k === 'escape' && !$('songs').hidden) return toMenu();
     if (k === 'escape' && !$('end').hidden) return openSongs();
   }
@@ -370,7 +374,7 @@ addEventListener('keydown', e => {
 });
 // touch / mouse: tap a lane (anywhere in its column)
 cv.addEventListener('pointerdown', e => {
-  unlock();
+  wake();
   if (state !== 'play') return;
   e.preventDefault();
   // a little give at the outer edges, but taps far outside the lanes don't count
@@ -379,12 +383,12 @@ cv.addEventListener('pointerdown', e => {
   hit(Math.max(0, Math.min(LANES - 1, Math.floor(x))));
 });
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) { if (state === 'play') pause(); else pauseAudio(); }
+  if (document.hidden) { pause(); pauseAudio(); }
   else if (state !== 'paused' && state !== 'play') resumeAudio();
 });
 addEventListener('blur', () => pause());
 
-if (!localStorage.getItem(`${K}.seenHow`)) { toMenu(); show('how'); } else toMenu();
+if (!store.getItem(`${K}.seenHow`)) { toMenu(); show('how'); } else toMenu();
 
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
   addEventListener('load', () => navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => {}));
